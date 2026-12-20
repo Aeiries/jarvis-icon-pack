@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.aeiries.iconpack"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.1.0"
     }
 
     // Release signing is driven entirely by environment variables set in CI:

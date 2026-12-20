@@ -65,4 +65,8 @@
     <item component="ComponentInfo{io.github.aeiries.automations/io.github.aeiries.automations.ui.MainActivity}" drawable="ic_automate" />
     <!-- Monopoly GO -->
     <item component="ComponentInfo{com.scopely.monopolygo/com.unity3d.player.UnityPlayerActivity}" drawable="ic_monopolygo" />
+    <!-- Marvel Snap -->
+    <item component="ComponentInfo{com.nvsgames.snap/com.unity3d.player.UnityPlayerActivity}" drawable="ic_marvelsnap" />
+    <!-- Sensory Shift (TWA) -->
+    <item component="ComponentInfo{io.github.aeiries.twa/io.github.aeiries.twa.LauncherActivity}" drawable="ic_sensoryshift" />
 </resources>

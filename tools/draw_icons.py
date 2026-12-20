@@ -3,15 +3,16 @@
 Runs in CI before the Gradle build; outputs 192x192 PNGs into drawable-xxxhdpi.
 Requires: Pillow."""
 import math, os, sys
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 S = 1024
 OUT = 192
-BG = (13, 19, 33)         # #0D1321
-EDGE = (6, 10, 20)        # #060A14
-GOLD = (232, 180, 74)     # #E8B44A
-BR = (255, 217, 122)      # #FFD97A
-W = 34
+BG = (15, 54, 88)         # steel blue plate — lifted well off black
+EDGE = (7, 28, 48)        # deep steel edge
+GOLD = (255, 207, 77)     # bright armor gold
+BR = (126, 226, 255)      # arc-reactor cyan (accent color)
+RING = (94, 214, 255)     # reactor ring
+W = 48                    # chunkier strokes so glyphs read at launcher size
 
 OUTDIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..",
                       "app", "src", "main", "res", "drawable-xxxhdpi")
@@ -19,15 +20,21 @@ OUTDIR = os.path.normpath(OUTDIR)
 os.makedirs(OUTDIR, exist_ok=True)
 
 def base():
-    img = Image.new("RGB", (S, S), EDGE)
+    img = Image.new("RGBA", (S, S), EDGE + (255,))
     d = ImageDraw.Draw(img)
     m = 26
-    d.rounded_rectangle([m, m, S - m, S - m], radius=210, fill=BG)
-    d.rounded_rectangle([m + 14, m + 14, S - m - 14, S - m - 14], radius=196, outline=GOLD, width=5)
+    d.rounded_rectangle([m, m, S - m, S - m], radius=210, fill=BG + (255,))
+    # soft reactor halo behind the glyph
+    halo = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    hd = ImageDraw.Draw(halo)
+    hd.ellipse([212, 212, 812, 812], fill=(70, 190, 255, 90))
+    img.alpha_composite(halo.filter(ImageFilter.GaussianBlur(110)))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([m + 14, m + 14, S - m - 14, S - m - 14], radius=196, outline=RING, width=9)
     return img, d
 
 def save(img, name):
-    img.resize((OUT, OUT), Image.LANCZOS).save(os.path.join(OUTDIR, "ic_" + name + ".png"))
+    img.convert("RGB").resize((OUT, OUT), Image.LANCZOS).save(os.path.join(OUTDIR, "ic_" + name + ".png"))
 
 def pts(cx, cy, r, a0, a1, n=48):
     return [(cx + r * math.cos(math.radians(a)), cy + r * math.sin(math.radians(a)))
@@ -235,7 +242,7 @@ save(img, "captainslog")
 img, d = base()  # diablo — flame
 d.polygon([(512, 192), (642, 442), (732, 562), (662, 752), (512, 822), (362, 752),
            (292, 562), (402, 402), (442, 522), (512, 352)], outline=GOLD, width=W)
-d.polygon([(512, 522), (592, 642), (552, 742), (472, 742), (432, 642)], fill=BR)
+d.polygon([(512, 522), (592, 642), (552, 742), (472, 742), (432, 642)], fill=(255, 120, 60))
 save(img, "diablo")
 
 img, d = base()  # marvel snap — two cards
@@ -308,7 +315,7 @@ save(img, "haven")
 
 # ---------- launcher support art ----------
 img, d = base()  # iconback: empty plate stamped behind unthemed apps
-img.resize((OUT, OUT), Image.LANCZOS).save(os.path.join(OUTDIR, "iconback.png"))
+img.convert("RGB").resize((OUT, OUT), Image.LANCZOS).save(os.path.join(OUTDIR, "iconback.png"))
 
 mask = Image.new("RGB", (S, S), (0, 0, 0))  # iconmask: white = keep, black = cut
 md = ImageDraw.Draw(mask)
